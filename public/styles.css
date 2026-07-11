@@ -247,6 +247,43 @@ header{
   text-decoration:underline;padding:0}
 .linklike:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:4px}
 
+/* ---------- Sign-in screen — red theme ---------- */
+#page-signin{
+  --primary:#DC2626; --secondary:#FCA5A5; --accent:#F59E0B;
+  position:relative;
+}
+#page-signin::before{
+  content:"";position:absolute;inset:-40px -20px auto -20px;height:420px;z-index:-1;
+  background:
+    radial-gradient(480px 320px at 18% 0%, color-mix(in srgb,var(--primary) 20%,transparent), transparent 70%),
+    radial-gradient(420px 320px at 100% 30%, color-mix(in srgb,var(--accent) 16%,transparent), transparent 70%);
+  pointer-events:none;
+}
+#page-signin .hero h1 em{
+  background:linear-gradient(92deg,var(--primary),var(--accent));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+#page-signin .auth-card{
+  border:1px solid color-mix(in srgb,var(--primary) 18%,transparent);
+  box-shadow:0 20px 50px color-mix(in srgb,var(--primary) 16%,transparent),var(--shadow);
+  animation:signinIn .5s cubic-bezier(.22,.9,.3,1);
+}
+@keyframes signinIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+#page-signin .auth-card h2{
+  background:linear-gradient(135deg,var(--primary),color-mix(in srgb,var(--primary) 55%,var(--accent)));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  display:inline-block;
+}
+#page-signin .field input:focus{
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 16%,transparent);
+}
+#page-signin .btn.wide{
+  position:relative;overflow:hidden;letter-spacing:.02em;
+  box-shadow:0 10px 26px color-mix(in srgb,var(--primary) 35%,transparent);
+}
+#page-signin .btn.wide:hover{box-shadow:0 14px 34px color-mix(in srgb,var(--primary) 45%,transparent)}
+#page-signin .linklike{color:var(--primary)}
+
 /* wizard steps */
 .steps{list-style:none;display:flex;gap:10px;margin-bottom:22px}
 .step-dot{
