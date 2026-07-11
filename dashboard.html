@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoFit — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Quicksand:wght@500;600;700&family=Rajdhani:wght@500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --bg:#FFF8EC; --bg2:#FFF8EC; --surface:#ffffff; --primary:#FF6B4A; --secondary:#34C7B4;
+            --accent:#FFC94D; --text:#3B2A22; --text-soft:#8a7768; --radius:22px;
+            --font-display:'Baloo 2',sans-serif; --font-body:'Inter',sans-serif; --fs-base:16px;
+        }
+
+        *{box-sizing:border-box; margin:0; padding:0;}
+
+        body{
+            background:linear-gradient(160deg,var(--bg),var(--bg2));
+            color:var(--text); font-family:var(--font-body); font-size:var(--fs-base);
+            transition:background .5s ease, color .5s ease; min-height:100vh; padding-bottom:60px;
+        }
+
+        .topbar{
+            display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;
+            padding:16px 24px; background:rgba(255,255,255,0.6); backdrop-filter:blur(6px);
+            position:sticky; top:0; z-index:50; border-bottom:1px solid rgba(0,0,0,0.06);
+        }
+
+        .brand{font-family:var(--font-display); font-weight:800; font-size:20px; display:flex; align-items:center; gap:8px;}
+        .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--primary);}
+
+        .user-menu{
+            display:flex; gap:12px; align-items:center;
+        }
+
+        .user-avatar{
+            width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg, var(--primary), var(--secondary));
+            display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; cursor:pointer;
+        }
+
+        .menu-dropdown{
+            position:absolute; top:60px; right:20px; background:var(--surface); border-radius:12px;
+            box-shadow:0 6px 24px rgba(0,0,0,0.15); padding:8px 0; display:none; z-index:100; min-width:180px;
+        }
+
+        .menu-dropdown.active{display:block;}
+
+        .menu-item{
+            padding:10px 16px; cursor:pointer; font-size:14px; color:var(--text);
+            transition:0.2s; display:flex; align-items:center; gap:8px;
+        }
+
+        .menu-item:hover{background:#f5f5f5;}
+        .menu-item.danger{color:#c1502e;}
+
+        main{max-width:1180px; margin:0 auto; padding:24px;}
+
+        .hero{
+            background:var(--surface); border-radius:var(--radius); padding:28px; display:flex; gap:22px;
+            align-items:center; flex-wrap:wrap; box-shadow:0 6px 24px rgba(0,0,0,0.06); margin-bottom:22px;
+        }
+
+        .avatar-ring{
+            width:88px; height:88px; border-radius:50%; flex-shrink:0;
+            background:conic-gradient(var(--primary) 0%, var(--secondary) 100%);
+            display:flex; align-items:center; justify-content:center; font-size:34px;
+        }
+
+        .avatar-ring .inner{width:72px; height:72px; border-radius:50%; background:var(--surface); display:flex; align-items:center; justify-content:center; font-size:34px;}
+
+        .hero h1{font-family:var(--font-display); font-size:26px; margin-bottom:4px;}
+        .hero p{color:var(--text-soft); font-size:14.5px; max-width:520px;}
+
+        .badge{
+            margin-left:auto; background:var(--accent); color:var(--text); font-weight:700; font-size:12px;
+            padding:6px 14px; border-radius:999px; font-family:var(--font-body);
+        }
+
+        .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; margin-bottom:22px;}
+
+        .card{background:var(--surface); border-radius:var(--radius); padding:20px; box-shadow:0 4px 16px rgba(0,0,0,0.05);}
+
+        .card h3{font-family:var(--font-display); font-size:16px; margin-bottom:12px; display:flex; align-items:center; gap:8px;}
+
+        .goal-row{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed rgba(0,0,0,0.08); font-size:14px;}
+        .goal-row:last-child{border-bottom:none;}
+
+        .check{width:20px; height:20px; border-radius:50%; border:2px solid var(--secondary); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:11px; cursor:pointer; transition:0.2s;}
+        .check:hover{background:var(--secondary)22;}
+        .check.done{background:var(--secondary); color:#fff; border-color:var(--secondary);}
+
+        .stat-ring{display:flex; align-items:center; gap:14px; margin-bottom:14px;}
+        .ring{width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; color:#fff; flex-shrink:0;}
+
+        .stat-label{font-size:13px; color:var(--text-soft);}
+        .stat-val{font-family:var(--font-display); font-size:16px;}
+
+        .docs{display:flex; gap:12px; flex-wrap:wrap;}
+        .folder{
+            flex:1; min-width:140px; background:var(--bg); border:1.5px dashed var(--primary); border-radius:16px;
+            padding:16px; text-align:center; font-weight:700; font-size:13px; cursor:pointer; transition:0.2s;
+        }
+        .folder:hover{background:#fff; border-color:var(--secondary);}
+        .folder .icon{font-size:26px; display:block; margin-bottom:6px;}
+
+        .privacy-note{font-size:12px; color:var(--text-soft); margin-top:10px; display:flex; gap:6px; align-items:flex-start;}
+
+        .chat-bubble{
+            position:fixed; bottom:22px; right:22px; max-width:290px; background:var(--surface); border-radius:20px;
+            padding:16px 18px; box-shadow:0 10px 30px rgba(0,0,0,0.18); border:1.5px solid var(--primary);
+            font-size:13.5px; z-index:60;
+        }
+
+        .chat-bubble .who{font-family:var(--font-display); font-weight:700; color:var(--primary); font-size:13px; margin-bottom:4px;}
+
+        .doc-btn{
+            background:var(--primary); color:#fff; border:none; padding:9px 16px; border-radius:999px; font-weight:700;
+            font-size:13px; cursor:pointer; font-family:var(--font-body); margin-top:6px; transition:0.2s;
+        }
+
+        .doc-btn:hover{opacity:0.9; transform:translateY(-2px);}
+
+        .connect-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+
+        .modal{display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;}
+
+        .modal.active{display:flex;}
+
+        .modal-content{background:var(--surface); border-radius:var(--radius); padding:30px; max-width:500px; width:90%; max-height:90vh; overflow-y:auto;}
+
+        .modal-header{font-family:var(--font-display); font-size:20px; font-weight:700; margin-bottom:20px;}
+
+        .modal-close{position:absolute; top:16px; right:16px; background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-soft);}
+
+        .form-group{margin-bottom:16px;}
+        .form-group label{display:block; font-weight:600; font-size:14px; margin-bottom:8px;}
+        .form-group input, .form-group textarea{width:100%; padding:10px 12px; border:1.5px solid #e0e0e0; border-radius:8px; font-family:var(--font-body);}
+
+        .primary-btn{
+            background:var(--primary); color:#fff; padding:10px 20px; border:none; border-radius:8px;
+            font-weight:700; cursor:pointer; font-family:var(--font-body);
+        }
+
+        .primary-btn:hover{opacity:0.9;}
+
+        @media (max-width:768px){
+            .hero{flex-direction:column; text-align:center;}
+            .badge{margin-left:0; margin-top:10px;}
+            .chat-bubble{width:90%; right:5%; left:5%; max-width:none;}
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="brand"><span class="dot"></span>NeoFit</div>
+    <div style="display:flex; gap:12px; align-items:center;">
+        <span id="notificationBell" style="font-size:20px; cursor:pointer;">🔔</span>
+        <div style="position:relative;">
+            <div class="user-avatar" id="userAvatar" onclick="toggleMenu()"></div>
+            <div class="menu-dropdown" id="menuDropdown">
+                <div class="menu-item" onclick="goToProfile()">👤 Profile</div>
+                <div class="menu-item" onclick="goToMentalHealth()">🧠 Mental Health</div>
+                <div class="menu-item" onclick="goToFamily()">👨‍👩‍👧‍👦 Family</div>
+                <div class="menu-item" onclick="goToSettings()">⚙️ Settings</div>
+                <div class="menu-item danger" onclick="logout()">🚪 Logout</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="mainContent">
+    <!-- Content loaded dynamically -->
+</main>
+
+<div class="chat-bubble" id="chatBubble">
+    <div class="who">🤖 Vita — your health buddy</div>
+    <p id="chatMessage">Welcome! Ready to track your wellness today?</p>
+</div>
+
+<!-- Mental Health Check-in Modal -->
+<div class="modal" id="mentalHealthModal">
+    <div class="modal-content" style="position:relative;">
+        <button class="modal-close" onclick="closeMentalHealthModal()">✕</button>
+        <div class="modal-header">Daily Mental Health Check-in</div>
+        <form id="mentalHealthForm" onsubmit="submitMentalHealth(event)">
+            <div class="form-group">
+                <label>How's your mood today? (1-10)</label>
+                <input type="range" min="1" max="10" value="5" id="moodSlider" style="width:100%; cursor:pointer;" oninput="updateMoodDisplay()">
+                <div style="text-align:center; margin-top:8px; font-weight:700; color:var(--primary);" id="moodDisplay">5</div>
+            </div>
+
+            <div class="form-group" id="mentalHealthQuestions">
+                <!-- Questions loaded dynamically -->
+            </div>
+
+            <div class="form-group">
+                <label>Any notes?</label>
+                <textarea id="mentalHealthNotes" placeholder="How are you feeling? What's on your mind?" rows="4"></textarea>
+            </div>
+
+            <button type="submit" class="primary-btn" style="width:100%;">Save Check-in</button>
+        </form>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script src="js/dashboard.js"></script>
+
+</body>
+</html>

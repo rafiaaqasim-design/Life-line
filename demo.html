@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeoFit - Interactive Demo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,sans-serif;min-height:100vh;background:linear-gradient(135deg,#667eea,#764ba2);padding:20px}
+.container{max-width:1000px;margin:0 auto;background:white;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden}
+.topbar{background:linear-gradient(135deg,#667eea,#764ba2);color:white;padding:20px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:24px;font-weight:700}
+.logout{background:rgba(255,255,255,0.2);border:none;color:white;padding:8px 16px;border-radius:20px;cursor:pointer}
+.content{padding:30px}
+.auth-form{max-width:400px;margin:40px auto}
+.auth-form h2{margin-bottom:20px;color:#667eea}
+.form-group{margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:8px}
+input,select{width:100%;padding:12px;border:1.5px solid #e0e0e0;border-radius:8px;font-family:inherit}
+.btn{width:100%;padding:12px;background:#667eea;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;margin-top:10px}
+.btn:hover{background:#5568d3}
+.demo-accounts{margin-top:20px;padding:15px;background:#f0f0f0;border-radius:8px;font-size:13px}
+.persona-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:15px;margin-bottom:30px}
+.persona-btn{padding:15px;border:2px solid #e0e0e0;border-radius:12px;background:white;cursor:pointer;text-align:center;transition:all 0.3s}
+.persona-btn:hover{border-color:#667eea;background:#f8f9ff}
+.persona-icon{font-size:32px;margin-bottom:8px}
+.persona-name{font-weight:600;color:#333}
+.hero{background:linear-gradient(135deg,#667eea22,#764ba222);padding:20px;border-radius:12px;margin-bottom:20px;display:flex;gap:20px;align-items:center}
+.avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;color:white}
+.card{background:#f9f9f9;border-radius:12px;padding:20px;margin-bottom:15px}
+.card h3{color:#667eea;margin-bottom:15px}
+.goal-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #e0e0e0}
+.goal-item:last-child{border-bottom:none}
+.checkbox{width:20px;height:20px;border-radius:50%;border:2px solid #667eea;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.checkbox.checked{background:#667eea;color:white}
+.vital-stat{display:flex;gap:15px;align-items:center;padding:10px 0}
+.ring{width:50px;height:50px;border-radius:50%;background:#667eea;color:white;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.family-member{display:flex;gap:15px;align-items:center;padding:12px;background:white;border-radius:8px;margin-bottom:10px}
+.member-avatar{width:40px;height:40px;border-radius:50%;background:#667eea22;display:flex;align-items:center;justify-content:center;font-size:20px}
+.member-info{flex:1}
+.member-name{font-weight:600}
+.member-status{font-size:12px;color:#999}
+.progress-bar{width:100px;height:6px;background:#e0e0e0;border-radius:3px;flex-shrink:0}
+.progress-fill{height:100%;background:#667eea;border-radius:3px}
+.alert-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:12px}
+.alert-ok{background:#DFF5EE;color:#1F8A6D}
+.alert-due{background:#FFE1D6;color:#C1502E}
+.hidden{display:none}
+@media(max-width:768px){.persona-grid{grid-template-columns:repeat(2,1fr)}.hero{flex-direction:column;text-align:center}.family-member{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="topbar">
+<div class="brand">🎯 NeoFit Lifeline</div>
+<button class="logout" onclick="logout()" id="logoutBtn" style="display:none">Logout</button>
+</div>
+<div class="content" id="content"></div>
+</div>
+
+<script>
+let currentUser = null;
+const personas = [
+{name:'Kid (10-12)',emoji:'🦖',key:'kid'},
+{name:'Teen (13-19)',emoji:'🎮',key:'teen'},
+{name:'Adult (20-59)',emoji:'💼',key:'adult'},
+{name:'Senior (60+)',emoji:'👴',key:'senior'},
+{name:'Pregnancy',emoji:'🤰',key:'pregnancy'}
+];
+
+function showLogin(){
+currentUser=null;
+document.getElementById('logoutBtn').style.display='none';
+const html=`
+<div class="auth-form">
+<h2>🌟 Welcome to NeoFit</h2>
+<p style="color:#666;margin-bottom:20px">Select a persona to demo or login:</p>
+<div class="persona-grid">
+${personas.map(p=>`
+<div class="persona-btn" onclick="loginAs('${p.key}')">
+<div class="persona-icon">${p.emoji}</div>
+<div class="persona-name">${p.name}</div>
+</div>
+`).join('')}
+</div>
+<div class="demo-accounts">
+<strong>📝 Quick Demo:</strong> Click any persona above to instantly view their personalized dashboard!
+</div>
+</div>
+`;
+document.getElementById('content').innerHTML=html;
+}
+
+function loginAs(personaKey){
+currentUser={name:['Champ','Alex','David','Robert','Priya'][['kid','teen','adult','senior','pregnancy'].indexOf(personaKey)],persona:personaKey};
+document.getElementById('logoutBtn').style.display='inline-block';
+showDashboard();
+}
+
+function showDashboard(){
+const p=currentUser.persona;
+const personaIcons={'kid':'🦖','teen':'🎮','adult':'💼','senior':'👴','pregnancy':'🤰'};
+const personaBadges={'kid':'🔥 5-day streak','teen':'🏆 Rank #3','adult':'✔ On track','senior':'✓ All good','pregnancy':'👑 Premium'};
+const greetings={
+'kid':{title:'Welcome back, Champ!',sub:"Let's finish today's quests!"},
+'teen':{title:"What's up, Alex",sub:'Streaks and challenges await'},
+'adult':{title:'Good morning, David',sub:'Clear read on your metrics'},
+'senior':{title:'Good morning, Robert',sub:'Simple reminders'},
+'pregnancy':{title:'Hi mama-to-be 💗',sub:'Week 24 of your journey'}
+};
+
+const goals={
+'kid':['Drink 5 cups of water 💧','30 min of active play 🏃','Brush teeth 🦷'],
+'teen':['10k steps for squad 👟','Mental health check-in 🧠','45 min workout 💪'],
+'adult':['8,000 steps 🚶','30 min cardio 🏋️','Blood pressure log 📊'],
+'senior':['Morning medication 💊','15 minute walk 🚶','Doctor visit check ⚕️'],
+'pregnancy':['Log kick count 👶','Prenatal vitamin 💊','20 min prenatal yoga 🧘']
+};
+
+const greeting=greetings[p];
+const goalsForPersona=goals[p];
+
+const html=`
+<div style="display:flex;justify-content:space-between;margin-bottom:20px">
+<h2 style="color:#667eea">📊 ${currentUser.name}'s Dashboard</h2>
+<button class="btn" style="width:150px" onclick="showFamily()">👨‍👩‍👧‍👦 View Family</button>
+</div>
+
+<div class="hero">
+<div class="avatar">${personaIcons[p]}</div>
+<div style="flex:1">
+<h3>${greeting.title}</h3>
+<p style="color:#666;font-size:14px">${greeting.sub}</p>
+</div>
+<div style="background:#FFC94D;color:#333;padding:8px 16px;border-radius:20px;font-weight:600;font-size:12px">${personaBadges[p]}</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:15px">
+<div class="card">
+<h3>🎯 Today's ${p==='kid'?'Quests':'Goals'}</h3>
+${goalsForPersona.map((g,i)=>`
+<div class="goal-item">
+<div class="checkbox checked"><span style="font-size:10px">✓</span></div>
+<span>${g}</span>
+</div>
+`).join('')}
+</div>
+
+<div class="card">
+<h3>📊 Today's Vitals</h3>
+<div class="vital-stat">
+<div class="ring" style="background:#34C7B4">87%</div>
+<div>
+<div style="font-weight:700">7,234</div>
+<div style="font-size:12px;color:#999">Steps</div>
+</div>
+</div>
+<div class="vital-stat">
+<div class="ring" style="background:#FF6B4A">72%</div>
+<div>
+<div style="font-weight:700">64 bpm</div>
+<div style="font-size:12px;color:#999">Heart Rate</div>
+</div>
+</div>
+<div class="vital-stat">
+<div class="ring" style="background:#FFC94D">85%</div>
+<div>
+<div style="font-weight:700">8h 20m</div>
+<div style="font-size:12px;color:#999">Sleep</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card" style="margin-top:15px">
+<h3>🧠 Mental Health Check-in</h3>
+<p style="font-size:13px;color:#666;margin-bottom:10px">Today's mood: <strong>7/10</strong> ✨</p>
+<button class="btn" style="width:200px;margin-top:0">Update Check-in</button>
+</div>
+`;
+
+document.getElementById('content').innerHTML=html;
+}
+
+function showFamily(){
+const familyMembers=[
+{name:'You (Head)',emoji:'💼',status:'On track',progress:71,action:'OK'},
+{name:'Sara (Spouse)',emoji:'💻',status:'Good',progress:64,action:'OK'},
+{name:'Alex (Teen)',emoji:'🎮',status:'Great',progress:89,action:'OK'},
+{name:'Champ (Kid)',emoji:'🦖',status:'Needs action',progress:72,action:'Due'},
+{name:'Robert (Dad)',emoji:'👴',status:'Check needed',progress:47,action:'Due'}
+];
+
+const html=`
+<div style="display:flex;justify-content:space-between;margin-bottom:20px">
+<h2 style="color:#667eea">👨‍👩‍👧‍👦 Family Overview</h2>
+<button class="btn" style="width:150px" onclick="showDashboard()">← Back to Dashboard</button>
+</div>
+
+<div class="hero">
+<div class="avatar" style="background:linear-gradient(135deg,#4C5FD5,#6FBF9B)">🏠</div>
+<div style="flex:1">
+<h3>Family Health Status</h3>
+<p style="color:#666;font-size:14px">See goal completion and alerts for each member — private medical data stays private</p>
+</div>
+<div style="background:#F2B84B;color:#333;padding:8px 16px;border-radius:20px;font-weight:600;font-size:12px">2 items due</div>
+</div>
+
+<div class="card">
+<h3>👨‍👩‍👧‍👦 Household Status</h3>
+${familyMembers.map(m=>`
+<div class="family-member">
+<div class="member-avatar">${m.emoji}</div>
+<div class="member-info">
+<div class="member-name">${m.name}</div>
+<div class="member-status">${m.status}</div>
+</div>
+<div class="progress-bar"><div class="progress-fill" style="width:${m.progress}%"></div></div>
+<div class="alert-badge ${m.action==='OK'?'alert-ok':'alert-due'}">${m.action}</div>
+</div>
+`).join('')}
+</div>
+
+<div class="card">
+<h3>🔔 What's Due Today</h3>
+<div class="goal-item">
+<div class="checkbox"></div>
+Champ — Finish evening quest
+</div>
+<div class="goal-item">
+<div class="checkbox"></div>
+Robert — Evening walk pending
+</div>
+<div class="goal-item">
+<div class="checkbox checked"><span>✓</span></div>
+Sara — Annual checkup booked
+</div>
+</div>
+
+<div class="card">
+<h3>🔒 Privacy by Design</h3>
+<p style="font-size:13px;line-height:1.6">As Family Head, you see who completed goals and what's due. Medical files stay private unless explicitly shared.</p>
+</div>
+`;
+
+document.getElementById('content').innerHTML=html;
+}
+
+function logout(){
+showLogin();
+}
+
+showLogin();
+</script>
+</body>
+</html>
